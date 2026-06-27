@@ -364,6 +364,12 @@ new Vue({
         alert('Failed to load your file!');
       }
     },
+    reloadConfig() {
+      this.api.reloadConfiguration()
+        .then((_result) => alert('The configuration was reloaded.'))
+        .catch((err) => alert(err.message || err.toString()))
+        .finally(() => this.refresh().catch(console.error));
+    },
     toggleTheme() {
       const themes = ['light', 'dark', 'auto'];
       const currentIndex = themes.indexOf(this.uiTheme);

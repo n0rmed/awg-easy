@@ -122,6 +122,46 @@ These options can be configured by setting environment variables using `-e KEY="
 
 > If you change `WG_PORT`, make sure to also change the exposed port.
 
+## Reloading the configuration
+
+If you edit the server configuration directly on disk (`wg0.json` in your
+`WG_PATH`), you can apply it to the running interface **without restarting the
+container**. It re-reads `wg0.json`, regenerates `wg0.conf` from it, and applies
+the changes live using `wg syncconf`.
+
+> 💡 Edit `wg0.json` (the source of truth) — not `wg0.conf`. The `.conf` file is
+> regenerated from `wg0.json`, so direct edits to it are overwritten.
+
+### From the Web UI
+
+Click the **Reload** button in the top-right toolbar of the clients page (next
+to *Backup*). A confirmation message appears once the configuration has been
+reloaded.
+
+### From the API
+
+The endpoint is `POST /api/wireguard/reload`. When `PASSWORD_HASH` is set it is
+protected by the same session login as the Web UI, so you must authenticate
+first and reuse the session cookie:
+
+```bash
+BASE=http://localhost:51821          # your Web UI URL/port
+PASSWORD='your-plaintext-password'   # the password behind PASSWORD_HASH
+JAR=$(mktemp)
+
+# 1) Log in — saves the session cookie to a jar file
+curl -s -c "$JAR" -H 'Content-Type: application/json' \
+  -d "{\"password\":\"$PASSWORD\"}" "$BASE/api/session" >/dev/null
+
+# 2) Trigger the reload using the saved cookie
+curl -s -b "$JAR" -X POST "$BASE/api/wireguard/reload"
+
+rm -f "$JAR"
+```
+
+Both requests return `{"success":true}` on success. If `PASSWORD_HASH` is not
+set, you can skip step 1 and call the reload endpoint directly.
+
 ## Updating
 
 To update to the latest version, simply run:

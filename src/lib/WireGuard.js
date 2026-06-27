@@ -415,6 +415,16 @@ Endpoint = ${WG_HOST}:${WG_CONFIG_PORT}`;
     await this.__syncConfig();
   }
 
+  // Re-read wg0.json from disk (e.g. after a manual edit), regenerate
+  // wg0.conf from it and apply it to the running interface without a restart.
+  async reloadConfig() {
+    debug('Reloading configuration from disk...');
+    const config = await this.__buildConfig();
+    await this.__saveConfig(config);
+    await this.__syncConfig();
+    debug('Configuration reloaded.');
+  }
+
   async restoreConfiguration(config) {
     debug('Starting configuration restore process.');
     const _config = JSON.parse(config);

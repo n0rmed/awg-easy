@@ -192,6 +192,13 @@ class API {
     });
   }
 
+  async reloadConfiguration() {
+    return this.call({
+      method: 'post',
+      path: '/wireguard/reload',
+    });
+  }
+
   async getUiSortClients() {
     return this.call({
       method: 'get',

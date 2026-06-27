@@ -404,6 +404,10 @@ module.exports = class Server {
         const { file } = await readBody(event);
         await WireGuard.restoreConfiguration(file);
         return { success: true };
+      }))
+      .post('/api/wireguard/reload', defineEventHandler(async () => {
+        await WireGuard.reloadConfig();
+        return { success: true };
       }));
 
     // Static assets
